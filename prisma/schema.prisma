@@ -9,24 +9,23 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
 }
 
 // User models
 model User {
   user_id        Int       @id @default(autoincrement())
-  first_name     String    @db.VarChar(100)
-  last_name      String    @db.VarChar(100)
-  email          String    @unique @db.VarChar(255)
-  password_hash  String    @db.VarChar(255)
-  phone          String?   @db.VarChar(20)
-  address        String?   @db.Text
-  city           String?   @db.VarChar(100)
-  state          String?   @db.VarChar(100)
-  zip_code       String?   @db.VarChar(20)
-  country        String?   @db.VarChar(100)
+  first_name     String
+  last_name      String
+  email          String    @unique
+  password_hash  String
+  phone          String?
+  address        String?
+  city           String?
+  state          String?
+  zip_code       String?
+  country        String?
   created_at     DateTime  @default(now())
   updated_at     DateTime  @updatedAt
 
@@ -39,10 +38,10 @@ model User {
 
 model AdminUser {
   admin_id       Int       @id @default(autoincrement())
-  username       String    @unique @db.VarChar(100)
-  email          String    @unique @db.VarChar(255)
-  password_hash  String    @db.VarChar(255)
-  role           String    @default("admin") @db.VarChar(50)
+  username       String    @unique
+  email          String    @unique
+  password_hash  String
+  role           String    @default("admin")
   created_at     DateTime  @default(now())
   updated_at     DateTime  @updatedAt
 
@@ -52,9 +51,9 @@ model AdminUser {
 // Product models
 model Category {
   category_id    Int       @id @default(autoincrement())
-  category_name  String    @db.VarChar(100)
-  description    String?   @db.Text
-  image_url      String?   @db.VarChar(255)
+  category_name  String
+  description    String?
+  image_url      String?
   is_active      Boolean   @default(true)
   created_at     DateTime  @default(now())
   updated_at     DateTime  @updatedAt
@@ -66,12 +65,12 @@ model Category {
 
 model Product {
   product_id     Int       @id @default(autoincrement())
-  product_name   String    @db.VarChar(255)
-  description    String?   @db.Text
-  price          Decimal   @db.Decimal(10, 2)
-  discount_price Decimal?  @db.Decimal(10, 2)
+  product_name   String
+  description    String?
+  price          Float
+  discount_price Float?
   category_id    Int?
-  image_url      String?   @db.VarChar(255)
+  image_url      String?
   stock_quantity Int       @default(0)
   is_active      Boolean   @default(true)
   is_featured    Boolean   @default(false)
@@ -91,34 +90,34 @@ model Product {
 // Order models
 model PaymentOrder {
   order_id       Int       @id @default(autoincrement())
-  order_number   String    @unique @db.VarChar(50)
+  order_number   String    @unique
   user_id        Int
-  total          Decimal   @db.Decimal(10, 2)
-  subtotal       Decimal   @db.Decimal(10, 2)
-  tax            Decimal?  @db.Decimal(10, 2)
-  shipping       Decimal?  @db.Decimal(10, 2)
-  discount       Decimal?  @db.Decimal(10, 2)
-  order_status   String    @default("pending") @db.VarChar(50)
-  payment_method String?   @db.VarChar(50)
-  payment_status String?   @default("pending") @db.VarChar(50)
+  total          Float
+  subtotal       Float
+  tax            Float?
+  shipping       Float?
+  discount       Float?
+  order_status   String    @default("pending")
+  payment_method String?
+  payment_status String?   @default("pending")
 
   // Shipping details
-  shipping_name    String?  @db.VarChar(255)
-  shipping_address String?  @db.Text
-  shipping_city    String?  @db.VarChar(100)
-  shipping_state   String?  @db.VarChar(100)
-  shipping_zip     String?  @db.VarChar(20)
-  shipping_country String?  @db.VarChar(100)
-  shipping_phone   String?  @db.VarChar(20)
+  shipping_name    String?
+  shipping_address String?
+  shipping_city    String?
+  shipping_state   String?
+  shipping_zip     String?
+  shipping_country String?
+  shipping_phone   String?
 
   // PayPal details
-  paypal_order_id      String? @db.VarChar(255)
-  paypal_transaction_id String? @db.VarChar(255)
+  paypal_order_id      String?
+  paypal_transaction_id String?
 
   // Logistics/Shipping tracking
-  tracking_number      String? @db.VarChar(255)
-  carrier              String? @db.VarChar(100)
-  shipping_status      String? @default("pending") @db.VarChar(50)
+  tracking_number      String?
+  carrier              String?
+  shipping_status      String? @default("pending")
   shipped_at           DateTime?
   delivered_at         DateTime?
   estimated_delivery   DateTime?
@@ -137,8 +136,8 @@ model OrderItem {
   order_id       Int
   product_id     Int
   quantity       Int
-  price          Decimal   @db.Decimal(10, 2)
-  subtotal       Decimal   @db.Decimal(10, 2)
+  price          Float
+  subtotal       Float
   created_at     DateTime  @default(now())
 
   order          PaymentOrder @relation(fields: [order_id], references: [order_id])
@@ -150,10 +149,10 @@ model OrderItem {
 // Promo codes
 model PromoCode {
   id                   Int       @id @default(autoincrement())
-  promo_code           String    @unique @db.VarChar(50)
-  discount_type        String    @db.VarChar(20) // 'percentage' or 'fixed'
-  discount_value       Decimal   @db.Decimal(10, 2)
-  minimum_order_amount Decimal   @default(0) @db.Decimal(10, 2)
+  promo_code           String    @unique
+  discount_type        String    // 'percentage' or 'fixed'
+  discount_value       Float
+  minimum_order_amount Float     @default(0)
   max_uses             Int?
   times_used           Int       @default(0)
   is_active            Boolean   @default(true)
@@ -171,8 +170,8 @@ model Review {
   product_id     Int
   user_id        Int
   rating         Int       // 1-5
-  title          String?   @db.VarChar(255)
-  comment        String?   @db.Text
+  title          String?
+  comment        String?
   is_approved    Boolean   @default(false)
   created_at     DateTime  @default(now())
   updated_at     DateTime  @updatedAt
@@ -186,15 +185,15 @@ model Review {
 // Contact form
 model Contact {
   id             Int       @id @default(autoincrement())
-  first_name     String    @db.VarChar(100)
-  last_name      String    @db.VarChar(100)
-  email          String    @db.VarChar(255)
-  phone          String?   @db.VarChar(20)
-  subject        String    @db.VarChar(255)
-  message        String    @db.Text
-  category       String?   @db.VarChar(50)
-  priority       String?   @default("normal") @db.VarChar(20)
-  status         String    @default("new") @db.VarChar(20)
+  first_name     String
+  last_name      String
+  email          String
+  phone          String?
+  subject        String
+  message        String
+  category       String?
+  priority       String?   @default("normal")
+  status         String    @default("new")
   created_at     DateTime  @default(now())
   updated_at     DateTime  @updatedAt
 
@@ -207,7 +206,7 @@ model CartItem {
   user_id        Int
   product_id     Int
   quantity       Int
-  item_type      String    @default("cart") @db.VarChar(20) // 'cart' or 'wishlist'
+  item_type      String    @default("cart") // 'cart' or 'wishlist'
   created_at     DateTime  @default(now())
   updated_at     DateTime  @updatedAt
 
