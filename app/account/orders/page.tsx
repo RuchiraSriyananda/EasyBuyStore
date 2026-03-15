@@ -68,7 +68,7 @@ export default async function OrdersPage() {
         ) : (
           <div className="space-y-6">
             {orders.map((order) => (
-              <div key={order.id} className="bg-white rounded-lg shadow-sm overflow-hidden">
+              <div key={order.order_id} className="bg-white rounded-lg shadow-sm overflow-hidden">
                 {/* Order Header */}
                 <div className="bg-gray-50 px-6 py-4 border-b">
                   <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -168,7 +168,7 @@ export default async function OrdersPage() {
                     </div>
                     <div className="flex gap-3">
                       <Link
-                        href={`/account/orders/${order.id}`}
+                        href={`/account/orders/${order.order_id}`}
                         className="px-6 py-2 border border-gray-300 rounded-lg font-semibold text-gray-700 hover:bg-gray-50 transition"
                       >
                         View Details

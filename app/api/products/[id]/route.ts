@@ -4,10 +4,11 @@ import prisma from '@/lib/db/prisma';
 // GET /api/products/[id] - Get single product by ID
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const productId = parseInt(params.id);
+    const { id: productIdStr } = await params;
+    const productId = parseInt(productIdStr);
 
     if (isNaN(productId)) {
       return NextResponse.json(

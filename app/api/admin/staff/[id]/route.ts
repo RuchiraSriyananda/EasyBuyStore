@@ -18,7 +18,7 @@ export async function DELETE(
   }
 
   // Only admins can remove staff
-  if (admin.role !== 'admin') {
+  if (session.user.role !== 'admin') {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
@@ -31,7 +31,7 @@ export async function DELETE(
 
   try {
     // Prevent deleting yourself
-    if (staffId === admin.id) {
+    if (staffId === parseInt(session.user.id)) {
       return NextResponse.json(
         { error: 'Cannot delete your own account' },
         { status: 400 }

@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const adminData = await prisma.adminUser.findUnique({
-      where: { admin_id: admin.id },
+      where: { admin_id: parseInt(session.user.id) },
       select: {
         admin_id: true,
         username: true,
@@ -58,11 +58,11 @@ export async function PUT(request: NextRequest) {
     const { username, email } = body;
 
     // Check if email is already taken by another admin
-    if (email && email !== admin.email) {
+    if (email && email !== session.user.email) {
       const existingAdmin = await prisma.adminUser.findFirst({
         where: {
           email,
-          admin_id: { not: admin.id },
+          admin_id: { not: parseInt(session.user.id) },
         },
       });
 
@@ -76,10 +76,10 @@ export async function PUT(request: NextRequest) {
 
     // Update admin profile
     const updatedAdmin = await prisma.adminUser.update({
-      where: { admin_id: admin.id },
+      where: { admin_id: parseInt(session.user.id) },
       data: {
-        username: username || admin.username,
-        email: email || admin.email,
+        username: username || session.user.name,
+        email: email || session.user.email,
       },
       select: {
         admin_id: true,

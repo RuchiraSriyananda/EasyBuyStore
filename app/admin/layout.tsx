@@ -18,10 +18,11 @@ export default async function AdminLayout({
   }
 
   const admin = {
-    admin_id: parseInt(session.user.id),
-    username: session.user.name || 'Admin',
+    id: parseInt(session.user.id),
     email: session.user.email || '',
+    username: session.user.name || 'Admin',
     role: session.user.role,
+    type: 'admin' as const,
   };
 
   return (

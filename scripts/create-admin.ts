@@ -18,8 +18,7 @@ async function main() {
   if (existingAdmin) {
     console.log('  Admin account already exists!');
     console.log(' Email:', adminEmail);
-    console.log(' Name:', existingAdmin.name);
-    console.log(' Role:', existingAdmin.role);
+    console.log(' Name:', `${existingAdmin.first_name} ${existingAdmin.last_name}`);
     return;
   }
 
@@ -29,10 +28,10 @@ async function main() {
   // Create admin user
   const admin = await prisma.user.create({
     data: {
-      name: adminName,
+      first_name: 'Admin',
+      last_name: 'User',
       email: adminEmail,
-      password: hashedPassword,
-      role: 'admin',
+      password_hash: hashedPassword,
       phone: '+1-555-ADMIN',
       address: '123 Admin Street, Admin City, AC 12345',
     },
@@ -44,7 +43,6 @@ async function main() {
   console.log(' Email:    ', adminEmail);
   console.log(' Password: ', adminPassword);
   console.log(' Name:     ', adminName);
-  console.log(' Role:     ', admin.role);
   console.log('');
   console.log('\n  IMPORTANT: Please change the password after first login!');
   console.log('\n Login at: http://localhost:3000/signin');
